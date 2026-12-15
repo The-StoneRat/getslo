@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "art.stonerat.slo",
-      "sha256_cert_fingerprints": ["REPLACE_WITH_PLAY_APP_SIGNING_SHA256"]
+      "sha256_cert_fingerprints": ["4E:A7:B8:FA:0C:45:65:2C:B2:61:79:0C:B7:98:85:03:AC:58:BC:82:BA:3C:C1:70:73:C8:85:F2:68:59:1F:59"]
     }
   }
 ]
