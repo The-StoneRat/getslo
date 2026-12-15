@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["B7C9U6F3DZ.art.stonerat.slo"],
+        "components": [{ "/": "/p/*", "comment": "Shared pack invite links" }]
+      }
+    ]
+  }
+}
