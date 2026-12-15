@@ -48,7 +48,7 @@
       </div>
 
       <div id="open" hidden>
-        <h1 class="headline"><span id="host"></span> invited you to a shared pack.</h1>
+        <h1 class="headline"><span id="host"></span> invited you to <span id="pack">a shared pack</span>.</h1>
         <ul class="invite-facts">
           <li><span id="film"></span> · <span id="shots"></span> shots each</li>
           <li>Reveal on <span id="deadline"></span></li>
@@ -122,8 +122,9 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (p) {
         if (p.status !== 'open') { show(p.status === 'closed' ? 'closed' : 'not_found'); return; }
-        // textContent only: host_display_name is user-controlled.
+        // textContent only: host_display_name and pack_name are user-controlled.
         text('host', p.host_display_name || 'A friend');
+        if (p.pack_name) text('pack', '“' + p.pack_name + '”');
         text('film', p.film_name);
         text('shots', p.shots_per_member);
         text('deadline', new Date(p.reveal_deadline).toLocaleString(undefined,
