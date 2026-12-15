@@ -1,0 +1,2 @@
+# Jekyll skips dot-dirs by default; serve App Links / Universal Links files.
+include: [".well-known"]
