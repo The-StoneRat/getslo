@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f0f10">
+  <!-- Served for any unknown path, so every URL here is absolute. -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,700;8..144,800&display=swap">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .invite-code {
+      font-family: var(--font-title);
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      margin: 28px auto 6px;
+      padding: 18px 24px;
+      max-width: 340px;
+    }
+    .invite-facts { list-style: none; margin-top: 20px; color: var(--muted); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="nav wrap">
+    <a class="wordmark-sm" href="/">Slo<span class="dot">.</span></a>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <img class="brand-mark" src="/assets/icon.png" alt="Slo app icon" width="80" height="80">
+
+      <!-- Plain 404 (any path that is not an invite link) -->
+      <div id="lost">
+        <h1 class="headline">Nothing here.</h1>
+        <p class="subline"><a href="/">Back to slo.photo</a></p>
+      </div>
+
+      <div id="loading" hidden>
+        <p class="subline">Opening your invite…</p>
+      </div>
+
+      <div id="open" hidden>
+        <h1 class="headline"><span id="host"></span> invited you to a shared pack.</h1>
+        <ul class="invite-facts">
+          <li><span id="film"></span> · <span id="shots"></span> shots each</li>
+          <li>Reveal on <span id="deadline"></span></li>
+          <li id="members"></li>
+        </ul>
+        <p class="subline">Get Slo, then join the pack with this code:</p>
+        <div class="card invite-code" id="code"></div>
+      </div>
+
+      <div id="closed" hidden>
+        <h1 class="headline">This pack is closed.</h1>
+        <p class="subline">It has already been developed or passed its reveal date. Ask your friend for a new invite.</p>
+      </div>
+
+      <div id="not_found" hidden>
+        <h1 class="headline">This invite doesn’t work.</h1>
+        <p class="subline">The link may be mistyped. Ask your friend to send it again.</p>
+      </div>
+
+      <div id="error" hidden>
+        <h1 class="headline">Couldn’t load this invite.</h1>
+        <p class="subline">Check your connection and reload the page.</p>
+      </div>
+
+      <div class="store-row" id="stores" hidden>
+        <a class="badge-link" href="https://play.google.com/store/apps/details?id=art.stonerat.slo">
+          <img src="/assets/google-play-badge.png" alt="Get it on Google Play">
+        </a>
+        <a class="ios-badge" href="https://apps.apple.com/us/app/slo-cam/id6783019469" aria-label="Download on the App Store">
+          <svg class="ios-badge__apple" viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C71.3 141.2 24 184.8 24 273.5c0 26.2 4.8 53.3 14.4 81.2 12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+          <span class="ios-badge__text">
+            <span class="ios-badge__eyebrow">Download on the</span>
+            <span class="ios-badge__store">App Store</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  // Invite links: https://slo.photo/p/<invite_token>. Pages has no dynamic
+  // routes, so this 404 page renders them. With the app installed, Universal
+  // Links / App Links open the app instead and this page never loads.
+  (function () {
+    var m = location.pathname.match(/^\/p\/([0-9a-f]{32})\/?$/);
+    if (!m) return;
+
+    // Public by design: the same publishable (anon) key the apps ship.
+    var SUPABASE_URL = 'https://tekitowfpbfqxiktihfw.supabase.co';
+    var PUBLISHABLE_KEY = 'sb_publishable_UQ-WD6RF_93px0LXyqAy8w_4uU30ywZ';
+
+    function show(id) {
+      ['lost', 'loading', 'open', 'closed', 'not_found', 'error'].forEach(function (s) {
+        document.getElementById(s).hidden = s !== id;
+      });
+      document.getElementById('stores').hidden = id === 'loading';
+    }
+    function text(id, v) { document.getElementById(id).textContent = v; }
+
+    document.title = 'Join a shared pack — Slo';
+    show('loading');
+
+    fetch(SUPABASE_URL + '/rest/v1/rpc/pack_group_invite_preview', {
+      method: 'POST',
+      headers: {
+        'apikey': PUBLISHABLE_KEY,
+        'Content-Type': 'application/json',
+        'Content-Profile': 'padam'
+      },
+      body: JSON.stringify({ p_token: m[1] })
+    })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (p) {
+        if (p.status !== 'open') { show(p.status === 'closed' ? 'closed' : 'not_found'); return; }
+        // textContent only: host_display_name is user-controlled.
+        text('host', p.host_display_name || 'A friend');
+        text('film', p.film_name);
+        text('shots', p.shots_per_member);
+        text('deadline', new Date(p.reveal_deadline).toLocaleString(undefined,
+          { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }));
+        text('members', p.member_count === 1 ? '1 person in so far' : p.member_count + ' people in so far');
+        text('code', p.invite_code);
+        show('open');
+      })
+      .catch(function () { show('error'); });
+  })();
+  </script>
+</body>
+</html>
